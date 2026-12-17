@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indian Language AI</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #181c30;
+      --border: #2a3050;
+      --text: #e8ebf5;
+      --muted: #8d95b5;
+      --accent: #ff9933;
+      --accent2: #138808;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      padding: 40px 20px 30px;
+      text-align: center;
+      background: linear-gradient(135deg, #1b2040, #0f1220);
+      border-bottom: 3px solid var(--accent);
+    }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    header p { margin: 8px 0 0; color: var(--muted); }
+    main { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--accent); }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--accent); }
+    input[type=file] {
+      width: 100%;
+      padding: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+    button {
+      margin-top: 14px;
+      padding: 11px 26px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #111;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--accent2);
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .chip {
+      display: inline-block;
+      padding: 4px 12px;
+      margin: 0 8px 8px 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    #extracted {
+      margin-bottom: 18px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+    #results { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Indian Language AI</h1>
+    <p>Telugu · Kannada · Tamil · Malayalam · English</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Enter your text</h2>
+      <textarea id="text" placeholder="Type or paste text here..."></textarea>
+      <button id="analyzeBtn">Analyze</button>
+    </div>
+
+    <div class="card">
+      <h2>Or upload an image</h2>
+      <input type="file" id="imageFile" accept="image/*">
+      <button id="ocrBtn">Read image</button>
+    </div>
+
+    <div class="card" id="results">
+      <h2>Result</h2>
+      <div class="label">Text</div>
+      <div id="extracted"></div>
+            <div id="nativeBox" style="display:none;margin-bottom:18px">
+        <div class="label">Native script</div>
+        <div id="native" style="padding:14px;background:#0f1220;border:1px solid #2a3050;border-radius:10px;font-size:1.1rem"></div>
+      </div>
+      <div class="label">Language</div>
+            <div style="margin-bottom:18px"><span class="badge" id="language"></span> <span id="method" style="margin-left:10px;color:#8d95b5;font-size:0.85rem"></span></div>
+            <div class="label">Scripts found</div>
+      <div id="scripts"></div>
+
+      <div id="linesBox" style="display:none;margin-top:18px">
+        <div class="label">Line by line</div>
+        <div id="lines"></div>
+      </div>
+
+      <div class="label" style="margin-top:18px">Translate to</div>
+      <select id="target" style="padding:10px;border-radius:10px;background:#0f1220;color:#e8ebf5;border:1px solid #2a3050;font-size:1rem">
+        <option>English</option>
+        <option>Telugu</option>
+        <option>Kannada</option>
+        <option>Tamil</option>
+        <option>Malayalam</option>
+      </select>
+      <button id="translateBtn" style="margin-left:10px">Translate</button>
+      <div id="translation" style="display:none;margin-top:14px;padding:14px;background:#0f1220;border:1px solid #2a3050;border-radius:10px;white-space:pre-wrap"></div>
+    </div>
+        <div class="card">
+      <h2>Ask the AI</h2>
+      <div id="chatLog" style="max-height:320px;overflow-y:auto;margin-bottom:14px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="question" placeholder="Ask a question..." style="flex:1;min-width:200px;padding:12px;border-radius:10px;background:#0f1220;color:#e8ebf5;border:1px solid #2a3050;font-size:1rem">
+        <select id="replyLang" style="padding:10px;border-radius:10px;background:#0f1220;color:#e8ebf5;border:1px solid #2a3050;font-size:1rem">
+          <option>Same as my message</option>
+          <option>English</option>
+          <option>Telugu</option>
+          <option>Kannada</option>
+          <option>Tamil</option>
+          <option>Malayalam</option>
+        </select>
+        <button id="sendBtn" style="margin-top:0">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showResult(data) {
+      document.getElementById("extracted").textContent = data.text;
+      document.getElementById("language").textContent = data.language;
+      document.getElementById("method").textContent = data.method ? "decided by: " + data.method : "";
+      document.getElementById("translation").style.display = "none";
+            const lb = document.getElementById("linesBox");
+      const ld = document.getElementById("lines");
+      ld.innerHTML = "";
+      if (data.lines) {
+        for (const l of data.lines) {
+          const row = document.createElement("div");
+          row.style.cssText = "padding:10px 14px;margin-bottom:8px;background:#0f1220;border:1px solid #2a3050;border-radius:10px";
+          row.textContent = l.text + "  →  " + l.language + "  (" + l.method + ")";
+          ld.appendChild(row);
+        }
+        lb.style.display = "block";
+      } else {
+        lb.style.display = "none";
+      }
+            const nb = document.getElementById("nativeBox");
+      if (data.native) {
+        document.getElementById("native").textContent = data.native;
+        nb.style.display = "block";
+      } else {
+        nb.style.display = "none";
+      }
+      const box = document.getElementById("scripts");
+      box.innerHTML = "";
+      for (const [name, share] of Object.entries(data.scripts)) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = name + " " + Math.round(share * 100) + "%";
+        box.appendChild(chip);
+      }
+      document.getElementById("results").style.display = "block";
+    }
+
+        async function run(btn, working, task) {
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = working;
+      try {
+        await task();
+      } catch (e) {
+        alert("Something went wrong. Please try again.");
+      }
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+
+    document.getElementById("analyzeBtn").addEventListener("click", (e) => {
+      const text = document.getElementById("text").value;
+      if (!text.trim()) return;
+      run(e.target, "Analyzing...", async () => {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({text})
+        });
+        showResult(await res.json());
+      });
+    });
+
+    document.getElementById("ocrBtn").addEventListener("click", (e) => {
+      const file = document.getElementById("imageFile").files[0];
+      if (!file) return;
+      run(e.target, "Reading image...", async () => {
+        const form = new FormData();
+        form.append("image", file);
+        const res = await fetch("/api/ocr", {method: "POST", body: form});
+        showResult(await res.json());
+      });
+    });
+     document.getElementById("translateBtn").addEventListener("click", async () => {
+      const nativeBox = document.getElementById("nativeBox");
+      const nativeText = document.getElementById("native").textContent;
+      const useNative = nativeBox.style.display === "block" && nativeText;
+      const text = useNative ? nativeText : document.getElementById("extracted").textContent;
+      const language = document.getElementById("language").textContent;
+      const source = useNative ? language.replace("Romanized ", "") : language;
+      const target = document.getElementById("target").value;
+      const out = document.getElementById("translation");
+      out.style.display = "block";
+      out.textContent = "Translating...";
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text, target, source})
+      });
+      const data = await res.json();
+      out.textContent = data.translation;
+    });
+        function addMsg(role, text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.style.cssText = "padding:12px 14px;margin-bottom:10px;border-radius:10px;white-space:pre-wrap;border:1px solid #2a3050;background:" + (role === "user" ? "#2a3050" : "#0f1220");
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+        let chatHistory = [];
+
+    async function sendQuestion() {
+      const input = document.getElementById("question");
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = "";
+      addMsg("user", question);
+      const waiting = addMsg("ai", "Thinking...");
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          question,
+          context: document.getElementById("extracted").textContent,
+          reply_lang: document.getElementById("replyLang").value,
+          history: chatHistory
+        })
+      });
+      const data = await res.json();
+      waiting.textContent = data.answer;
+      if (!data.answer.startsWith("Sorry,")) {
+        chatHistory.push({role: "user", text: question});
+        chatHistory.push({role: "ai", text: data.answer});
+      }
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", sendQuestion);
+    document.getElementById("question").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendQuestion();
+    });
+  </script>
+</body>
+</html>

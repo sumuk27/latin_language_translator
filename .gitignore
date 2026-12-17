@@ -1,0 +1,6 @@
+venv/
+.env
+temp_upload.png
+__pycache__/
+/input*.jpg
+/test*.png

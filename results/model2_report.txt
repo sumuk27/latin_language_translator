@@ -1,0 +1,11 @@
+              precision    recall  f1-score   support
+
+     English      0.917     0.985     0.950      2692
+     Kannada      0.956     0.938     0.947      3671
+   Malayalam      0.940     0.927     0.934      3588
+       Tamil      0.958     0.945     0.951      3518
+      Telugu      0.936     0.928     0.932      3441
+
+    accuracy                          0.943     16910
+   macro avg      0.942     0.945     0.943     16910
+weighted avg      0.943     0.943     0.942     16910
